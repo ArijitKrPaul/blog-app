@@ -1,9 +1,9 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { BlogDto, EditBlogDto } from "./dto/blog.dto.js";
+import { BlogDto, EditBlogDto } from "./dto/index.js";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Blog } from "./blog.entity.js";
 import { Repository } from "typeorm";
-import { User } from "../user/user.entity.js";
+
 
 @Injectable()
 export class BlogService{

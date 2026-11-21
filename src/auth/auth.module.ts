@@ -3,7 +3,7 @@ import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { JwtModule } from '@nestjs/jwt';
 import { UserModule } from '../user/user.module.js';
-import { JwtStrategy } from './strategy/jwt.strategy.js';
+import { JwtStrategy } from './strategy/index.js';
 
 @Module({
     imports:[UserModule,JwtModule],

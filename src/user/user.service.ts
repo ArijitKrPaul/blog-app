@@ -56,10 +56,9 @@ export class UserService{
             title:true,
             description:true,
             date:true,
-            
         }})
         
-        if(!userBlogs){
+        if(userBlogs.length===0){
             return{
                 message:"No blog till now."
             }

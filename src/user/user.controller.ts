@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus, Request, UseGuards } from "@nestjs/common";
 import { UserService } from "./user.service.js";
-import { JwtGuard } from "../auth/guard/jwt.guard.js";
+import { JwtGuard } from "../auth/guard/index.js";
 
 @Controller('user')
 export class UserController{

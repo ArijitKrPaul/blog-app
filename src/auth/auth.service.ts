@@ -44,7 +44,6 @@ export class AuthService{
 
         return {
             email:dto.email,
-            password:dto.password,
             refreshToken:(await generateRefreshtoken).refreshToken,
             accesstoken:(await generateAccessToken).accesstoken,
             message:"user logged in successfully"
@@ -73,7 +72,6 @@ export class AuthService{
         return {
             username:dto.username,
             email:dto.email,
-            password:dto.password,
             success:200,
             message:'User registered successfully'
         }
