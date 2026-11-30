@@ -11,6 +11,7 @@ export class LoginDto{
 }
 
 export class SignUpDto{
+    
     @IsString()
     @IsNotEmpty()
     username:string;

@@ -68,4 +68,20 @@ export class UserService{
         }
     }
 
+    async logoutUser(user:any){
+        const existingUser=await this.userRepository.findOne({where:{id:user.userId}})
+
+        if(!existingUser){
+            throw new ForbiddenException("User does not exist")
+        }
+
+        existingUser.refreshToken='';
+
+        await this.userRepository.save(existingUser);
+
+        return {
+            message:"User logged out successfully."
+        }
+    }
+
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Request, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpStatus, Post, Req, Request, UseGuards } from "@nestjs/common";
 import { UserService } from "./user.service.js";
 import { JwtGuard } from "../auth/guard/index.js";
 
@@ -20,5 +20,12 @@ export class UserController{
     @UseGuards(JwtGuard)
     async getMyBlogs(@Request() req:any){
         return this.userService.getUsersBlogs(req.user);
+    }
+
+    @HttpCode(HttpStatus.OK)
+    @Post('logout')
+    @UseGuards(JwtGuard)
+    async logout(@Request() req:any){
+        return this.userService.logoutUser(req.user);
     }
 }

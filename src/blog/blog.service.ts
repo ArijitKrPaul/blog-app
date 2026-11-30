@@ -69,7 +69,7 @@ export class BlogService{
         await this.blogRepository.delete({blogId:id})
 
         return {
-            message:"blog deleted successfully"
+            blogs:[]
         }
     }
 

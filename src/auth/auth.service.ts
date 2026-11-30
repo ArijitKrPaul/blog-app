@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import  {LoginDto, SignUpDto}  from "./dto/auth.dto.js";
 import { JwtService } from "@nestjs/jwt";
 import { User } from "../user/user.entity.js";
@@ -25,7 +25,7 @@ export class AuthService{
         const user=await this.userRepository.findOne({where:{email:dto.email}});
 
         if(!user){
-            throw new ForbiddenException("No user found")
+            throw new ForbiddenException("No user found! Please try a different Email")
         }
 
         const isPasswordCorrect=await argon.verify(user.password,dto.password);
@@ -43,38 +43,61 @@ export class AuthService{
         await this.userRepository.save(user);
 
         return {
-            email:dto.email,
+            user:user.id,
             refreshToken:(await generateRefreshtoken).refreshToken,
             accesstoken:(await generateAccessToken).accesstoken,
-            message:"user logged in successfully"
         }
     }
 
-    async signup(dto:SignUpDto){
+    async signup(dto: SignUpDto) {
+    const existingUser = await this.userRepository.findOne({
+        where: [{ email: dto.email }, { username: dto.username }],
+    });
 
-        //check if email already exists
-        //if email exists give error
-        //if not hash password and store in db
+    if (existingUser) {
+        const field = existingUser.email === dto.email ? 'email' : 'username';
+        throw new ForbiddenException(`This ${field} is already taken.`);
+    }
 
-        const existingUser=await this.userRepository.findOne({where:{email:dto.email}});
+    const newUser = new User();
+    newUser.email = dto.email;
+    newUser.password = await argon.hash(dto.password);
+    newUser.username = dto.username;
 
-        if(existingUser){
-            throw new ForbiddenException("User already exists.Please use a different email.");
-        }
-
-        const newUser=new User;
-        newUser.email=dto.email;
-        newUser.password=await argon.hash(dto.password)
-        newUser.username=dto.username;
-
+    try {
         await this.userRepository.save(newUser);
-
-        return {
-            username:dto.username,
-            email:dto.email,
-            success:200,
-            message:'User registered successfully'
+    } catch (err: any) {
+        if (err.code === 'ER_DUP_ENTRY') {
+            throw new ForbiddenException('Email or username is already taken.');
         }
+        throw err;
+    }
+
+    return {
+        username: dto.username,
+        email: dto.email,
+        message: 'User registered successfully',
+    };
+    }
+
+    async refreshAccessToken(token:string){
+        const decodedToken=await this.jwtService.verify(token,{
+            secret:this.config.get('REFRESH_TOKEN_SECRET')
+        })
+
+        const user=await this.userRepository.findOne({where:{id:decodedToken.user}})
+
+        if(!user){
+            throw new ForbiddenException("User not found.")
+        }
+
+        if(!(user.refreshToken===token)){
+            throw new UnauthorizedException("Old refresh token.Please login again")
+        }
+
+        const newAccessToken=await this.signAccessToken(user.id)
+
+        return {accessToken:newAccessToken.accesstoken}
     }
 
     async signRefreshToken(userid:number):Promise<{refreshToken:string}>{
